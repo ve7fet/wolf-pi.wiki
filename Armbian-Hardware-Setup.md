@@ -214,11 +214,12 @@ AIN3: 2816
 
 There are also Python options out there.
 
-You may wish to do down the Adafruit road. Do a `pip3 install Adafruit_ADS1x15` to install the Adafuit Python modules.
+You may wish to do down the Adafruit road. Do a `pip3 install Adafruit_ADS1x15` to install the Adafuit Python modules. That should put them in `/usr/local/lib/python3.9/dist-packages/Adafruit_ADS1x15/`.
 
 This should work to talk to the ADS1115:
 
 ```
+#!/usr/bin/python3
 # Simple demo of reading each analog input from the ADS1x15 and printing it to
 # the screen.
 # Author: Tony DiCola
@@ -272,6 +273,27 @@ while True:
     print('| {0:>6} | {1:>6} | {2:>6} | {3:>6} |'.format(*values))
     # Pause for half a second.
     time.sleep(0.5)
+```
+
+Make it executable, and run it:
+
+```
+root@nanopiduo2:~# ./simpletest.py
+Reading ADS1x15 values, press Ctrl-C to quit...
+|      0 |      1 |      2 |      3 |
+-------------------------------------
+|      0 |   4352 |   4400 |   4480 |
+|      0 |   4352 |   4400 |   4464 |
+|      0 |   4352 |   4368 |   4464 |
+|      0 |   4352 |   4368 |   4448 |
+|      0 |   4352 |   4400 |   4464 |
+|      0 |   4336 |   4368 |   4480 |
+|      0 |   4336 |   4368 |   4416 |
+|      0 |   4368 |   4384 |   4432 |
+^CTraceback (most recent call last):
+  File "/root/./simpletest.py", line 54, in <module>
+    time.sleep(0.5)
+KeyboardInterrupt
 ```
 
 Then look in the `telemetry-toolkit` in the Direwolf source for some ideas on how to pull telemetry from the ADS1115.
