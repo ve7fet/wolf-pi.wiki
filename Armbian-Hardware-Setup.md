@@ -296,4 +296,79 @@ Reading ADS1x15 values, press Ctrl-C to quit...
 KeyboardInterrupt
 ```
 
-Then look in the `telemetry-toolkit` in the Direwolf source for some ideas on how to pull telemetry from the ADS1115.
+Then look in the `telemetry-toolkit` in the Direwolf source for some ideas on how to pull telemetry from the ADS1115. You will probably find that the Python script to poll the ADC is broken, so try this instead:
+
+```
+#!/usr/bin/python3
+
+# Part of Dire Wolf APRS Telemetry Toolkit, WB2OSZ, 2015
+#
+# Updated 2022/02/05 VE7FET to use current Python3 Adafruit ADS1x15 libraries.
+
+import time, signal, sys
+from Adafruit_ADS1x15 import ADS1x15
+
+# Choose a gain of 1 for reading voltages from 0 to 4.09V.
+# Or pick a different gain to change the range of voltages that are read:
+#   2/3 = +/-6.144V *
+#     1 = +/-4.096V *
+#     2 = +/-2.048V
+#     4 = +/-1.024V
+#     8 = +/-0.512V
+#    16 = +/-0.256V
+# See table 3 in the ADS1015/ADS1115 datasheet for more info on gain.
+#
+# *This parameter expresses the full-scale range of the ADC scaling. Do NOT apply 
+# more than VDD + 0.3 V to the analog inputs of the device.
+# 
+# Set ADC full scale to 4096mV (even though we can only use up to 3600mV)
+gain = 1
+
+# Select the sample time/data_rate, samples per second.
+# Longer is better to average out noise.
+#
+#Supported data_rates:
+#ADS1015     ADS1115
+#128         8
+#250         16
+#490         32
+#920         64
+#1600        128
+#2400        250
+#3300        475
+#            860
+#
+data_rate = 64
+
+# Set this to ADS1015 or ADS1115 depending on the ADC you are using!
+# Specify the address and bus number (0 or 1) manually, to avoid guessing. The default
+# address is usually 0x48, but the busnum will depend on how your device is configured,
+# and which i2c bus you are using.
+#
+# adc = ADS1x15.ADS1115(address=0x48, busnum=0)
+# adc = ADS1x15.ADS1015(address=0x48, busnum=0)
+adc = ADS1x15.ADS1115(address=0x48, busnum=0)
+
+# Values for voltage divider on ADC input.
+# r5 is the resistor from the raw input to the ADC pin in ohms
+# r6 is the resistor from the ADC pin to ground in ohms
+r5 = 10000.
+r6 = 3740.
+
+# Read channel 0 in single-ended mode using the settings above
+# and convert to voltage based on voltage divider resistors.
+#volts = adc.read_adc(channel, gain, data_rate) * 0.001 * (r5+r6) / r6
+volts = adc.read_adc(2, gain, data_rate) * 0.0001 * (r5+r6) / r6
+
+# Calibration correction specific to my hardware.
+# (multiply by expected value, divide by uncalibrated result.)
+#
+# Comment out this line, run to take a sample, and use that for the 
+# uncalibrated result. Measure the actual input with a DVM, and use 
+# that for the expected result. Put both in the formula below, and un-comment.
+#volts = volts * expected / uncalibrated
+#volts = volts * 13.900 / 11.063
+
+# Print calibrated result.
+print("%.3f" % (volts))
+```
